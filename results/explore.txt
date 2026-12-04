@@ -1,0 +1,54 @@
+rows=173517 expected=172800 extra=717
+cart_id         int64
+ts_s            int64
+cabin_temp    float64
+door            int64
+compressor      int64
+soc_pct       float64 
+
+carts: 40 | NaN per column:
+ cart_id       0
+ts_s          0
+cabin_temp    0
+door          0
+compressor    0
+soc_pct       0 
+
+rows sharing (cart_id, ts_s): 1434 | exact full-row duplicates: 717
+same key, DIFFERENT values: 0
+carts with non-monotonic ts_s: []
+
+ts_s step counts (top):
+ ts_s
+10.0      172759
+0.0          717
+2230.0         1
+
+backwards jumps: 0 | gaps > 60 s: 1
+
+door values: {0: 172773, 1: 744}
+
+compressor values: {0: 112056, 1: 61461}
+
+cabin_temp: {'count': 173517.0, 'mean': 5.29, 'std': 3.01, 'min': 3.17, '25%': 4.42, '50%': 5.02, '75%': 5.79, 'max': 43.84}
+soc_pct   : {'count': 173517.0, 'mean': 96.42, 'std': 2.18, 'min': 92.08, '25%': 94.42, '50%': 96.29, '75%': 98.09, 'max': 100.0}
+
+--- per-cart structure ---
+unique rows per cart: min 4320 max 4320 | carts != 4320: {}
+carts whose last ts_s != 43190: {35: 45410}
+
+step > 60 s (cart, ts_s after the step, step):
+         cart_id   ts_s    step
+149315       35  20230  2230.0
+
+exact duplicates that are IMMEDIATELY adjacent to their original: 717 of 717
+duplicates per cart (top 5): {2: 26, 6: 26, 12: 26, 18: 23, 29: 23}
+
+carts by max cabin_temp (top 5):
+ cart_id
+1     43.84
+31     7.36
+25     6.80
+28     6.76
+5      6.75
+rows with cabin_temp > 8: 1086 | < 2: 0

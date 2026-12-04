@@ -1,0 +1,10 @@
+{
+ "sample_records": 600,
+ "wire_record_json_bytes_avg": 80.45,
+ "wire_batch6_bytes_per_rec": 90.33,
+ "wire_batch300_bytes_per_rec": 81.32,
+ "ringlog_record_bytes_avg": 100.45,
+ "brief_B_bytes": 277,
+ "brief_buffer_5h_bytes": 520200,
+ "measured_buffer_5h_bytes_est": 180816
+}

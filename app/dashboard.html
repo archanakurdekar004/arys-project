@@ -1,0 +1,1081 @@
+<!-- S = 7115 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S = 7115 · Cold-Chain Fleet Operations &amp; Live Ingest</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --panel-2: #1a2335;
+    --border: #263248;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(11, 17, 32, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .seed-badge {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #fff;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    letter-spacing: 0.4px;
+  }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 700; }
+  .brand .sub { font-size: 11.5px; color: var(--muted); }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { border-color: var(--accent); background: #22304a; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: #0284c7; border-color: #0ea5e9; color: #fff; }
+  .btn-primary:hover { background: #0369a1; }
+  .btn-danger { background: rgba(239, 68, 68, 0.18); border-color: var(--red); color: #fecaca; }
+  .btn-danger:hover { background: rgba(239, 68, 68, 0.35); }
+  .btn-success { background: rgba(16, 185, 129, 0.2); border-color: var(--green); color: #a7f3d0; }
+  .btn-success:hover { background: rgba(16, 185, 129, 0.35); }
+  .btn-amber { background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: #fde68a; }
+
+  .link-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .link-pill.on { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--green); color: #6ee7b7; }
+  .link-pill.off { background: rgba(239, 68, 68, 0.2); border: 1px solid var(--red); color: #fca5a5; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: currentColor;
+    animation: pulse 1.4s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+  }
+
+  .slider-bar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .slider-wrap {
+    flex: 1;
+    min-width: 260px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 6px;
+  }
+  select, input[type="number"] {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    padding: 10px 18px 0 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .tab {
+    padding: 8px 14px;
+    cursor: pointer;
+    border-radius: 8px 8px 0 0;
+    color: var(--muted);
+    font-weight: 600;
+    border: 1px solid transparent;
+    border-bottom: none;
+  }
+  .tab.active {
+    background: var(--panel);
+    color: var(--accent);
+    border-color: var(--border);
+  }
+
+  .container { padding: 14px 18px 28px 18px; }
+  .hidden { display: none !important; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+  }
+  .kpi .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi .val { font-size: 22px; font-weight: 700; margin-top: 3px; }
+  .kpi .hint { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .panel-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-weight: 700;
+    font-size: 13.5px;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: 1.05fr 1.25fr;
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 1100px) { .split { grid-template-columns: 1fr; } }
+
+  .cart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+    gap: 8px;
+    max-height: 640px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .cart-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 9px;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+  .cart-card:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .cart-card.selected { border: 2px solid var(--accent); background: #1e2d47; }
+  .cart-card.excursion { border-color: var(--red); background: rgba(239, 68, 68, 0.11); }
+  .cart-card.buffered { border-left: 3px solid var(--amber); }
+  .cart-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 12px; }
+  .temp-big { font-size: 16px; font-weight: 700; margin: 3px 0; }
+  .temp-ok { color: var(--green); }
+  .temp-hot { color: #f87171; }
+  .temp-muted { color: var(--muted); }
+  .cart-meta { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; }
+  .buf-bar-bg { height: 4px; background: #0f172a; border-radius: 3px; margin-top: 5px; overflow: hidden; }
+  .buf-bar-fill { height: 100%; background: var(--amber); transition: width 0.2s ease; }
+
+  .chart-box {
+    position: relative;
+    background: #0b1222;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+    margin-bottom: 8px;
+  }
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+    padding: 0 4px 3px 4px;
+  }
+  canvas { width: 100%; display: block; }
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 11px;
+    color: #fff;
+    z-index: 20;
+    display: none;
+    white-space: nowrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .b-green { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+  .b-red { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+  .b-amber { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+  .b-blue { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 7px 8px; text-align: left; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+  pre.json {
+    background: #070d19;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    overflow-x: auto;
+    max-height: 260px;
+  }
+  img.artifact {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+  }
+  .toast {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    background: #1e293b;
+    border: 1px solid var(--accent);
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    z-index: 50;
+    display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="seed-badge">S = 7115</span>
+    <div>
+      <h1>Cold-Chain Cart Fleet Console · Option A</h1>
+      <div class="sub">40 Carts × 12 h (173,517 rows) · Wire Budget B = 277 B · Outage Survival D = 5 h</div>
+    </div>
+  </div>
+  <div class="controls">
+    <span id="link-pill" class="link-pill on"><span class="dot"></span><span id="link-text">NETWORK ONLINE</span></span>
+    <button id="btn-link" class="btn btn-danger" onclick="toggleLink()">Cut Network (Simulate Outage)</button>
+    <a class="btn" href="/docs" target="_blank" style="text-decoration:none;">Swagger /docs</a>
+  </div>
+</div>
+
+<div class="slider-bar">
+  <button id="btn-play" class="btn btn-primary" onclick="togglePlay()">&#9654; Play Live</button>
+  <label style="color:var(--muted);font-size:12px;">Speed
+    <select id="speed-sel" onchange="setSpeed(this.value)">
+      <option value="10">10× (1 min / 6 s)</option>
+      <option value="60" selected>60× (1 min / s)</option>
+      <option value="300">300× (5 min / s)</option>
+      <option value="900">900× (15 min / s)</option>
+    </select>
+  </label>
+  <div class="slider-wrap">
+    <span style="font-weight:700;min-width:95px;" id="time-label">0.00 h / 12.0 h</span>
+    <input id="time-slider" type="range" min="0" max="12" step="0.1" value="0" oninput="previewSlider(this.value)" onchange="seekForward(this.value)">
+  </div>
+  <button class="btn" onclick="stepHours(0.5)">+30 m</button>
+  <button class="btn" onclick="stepHours(1)">+1 h</button>
+  <button class="btn btn-amber" onclick="stepHours(5)">+5 h (Outage D)</button>
+  <button class="btn" onclick="rebootGateways()" title="Increment persisted boot_id and recover RingLog from disk">Reboot (boot_id +1)</button>
+  <button class="btn btn-danger" onclick="resetSim()">Reset 0 h</button>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('fleet', this)">1. Live Fleet &amp; Cart Graphs</div>
+  <div class="tab" onclick="switchTab('proto', this)">2. Idempotency &amp; Protocol Tester</div>
+  <div class="tab" onclick="switchTab('proof', this)">3. Load Test (2,000 Carts) &amp; Cost</div>
+</div>
+
+<div class="container">
+  <!-- TAB 1: FLEET -->
+  <div id="tab-fleet">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="lbl">Simulated Dataset Time</div>
+        <div class="val" id="kpi-time">0.00 h</div>
+        <div class="hint" id="kpi-step">Tick 0 / 4,320 (10 s cadence)</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Postgres Rows Ingested</div>
+        <div class="val" id="kpi-db" style="color:var(--accent);">0</div>
+        <div class="hint" id="kpi-db-hint">Link UP: streaming batches</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Edge RingLog Buffer Backlog</div>
+        <div class="val" id="kpi-buf" style="color:var(--amber);">0 rec</div>
+        <div class="hint" id="kpi-buf-hint">0.0 KB buffered across 40 gateways</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Active Excursions / Conflicts</div>
+        <div class="val" id="kpi-alerts">0 / 0</div>
+        <div class="hint" id="kpi-latency">Last action: 0 ms · Batches: 0</div>
+      </div>
+    </div>
+
+    <div class="panel" style="padding:9px 12px;">
+      <div class="panel-title" style="margin-bottom:4px;">
+        <span>Live Outage Buffer vs. Postgres Ingestion Timeline (0 &rarr; 12 h)</span>
+        <span style="font-size:11px;color:var(--muted);">
+          <span style="color:#f59e0b;">&#9632; Edge Buffer Backlog (records)</span> &nbsp;&nbsp;
+          <span style="color:#38bdf8;">&#9632; Postgres Rows Ingested</span>
+        </span>
+      </div>
+      <canvas id="timeline-canvas" height="105"></canvas>
+    </div>
+
+    <div class="split">
+      <div class="panel">
+        <div class="panel-title">
+          <span>40-Cart Fleet Status</span>
+          <div style="display:flex;gap:5px;">
+            <button class="btn" onclick="setFilter('all')" id="f-all">All (40)</button>
+            <button class="btn" onclick="setFilter('exc')" id="f-exc">Excursions</button>
+            <button class="btn" onclick="setFilter('door')" id="f-door">Door Open</button>
+            <button class="btn" onclick="setFilter('buf')" id="f-buf">Buffered</button>
+          </div>
+        </div>
+        <div class="cart-grid" id="cart-grid"></div>
+      </div>
+
+      <div class="panel" id="inspector">
+        <div class="panel-title">
+          <span id="insp-title">Cart #1 Inspector</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" onclick="selectCart('1')">Cart 1 (43.84&deg;C Fault)</button>
+            <button class="btn" onclick="selectCart('35')">Cart 35 (+2220s Jump)</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;font-size:12px;">
+          <label>From ts_s <input id="win-from" type="number" value="0" style="width:76px;"></label>
+          <label>To ts_s <input id="win-to" type="number" value="50000" style="width:76px;"></label>
+          <label>Min excursion (s) <input id="win-minexc" type="number" value="600" style="width:66px;"></label>
+          <button class="btn btn-primary" onclick="loadSelectedCart()">Query Delivery Record</button>
+          <span id="deliv-badge" class="badge b-blue">Waiting for data</span>
+        </div>
+
+        <div id="deliv-stats" style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+          Advance time or press Play to ingest telemetry, then inspect any cart.
+        </div>
+
+        <div class="chart-box" id="temp-box">
+          <div class="chart-head">
+            <span><strong>Cabin Temperature (&deg;C)</strong> vs Time (h) · Safe Band 2&ndash;8 &deg;C</span>
+            <span id="temp-range-lbl">--</span>
+          </div>
+          <canvas id="temp-canvas" height="175"></canvas>
+          <div class="tooltip" id="chart-tooltip"></div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-head">
+            <span><strong>Battery SoC (%)</strong> vs Time (h)</span>
+            <span id="soc-range-lbl">--</span>
+          </div>
+          <canvas id="soc-canvas" height="110"></canvas>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-head">
+            <span><strong>Door Open (amber) &amp; Compressor ON (blue)</strong> vs Time (h)</span>
+            <span id="io-range-lbl">--</span>
+          </div>
+          <canvas id="io-canvas" height="80"></canvas>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted);padding-top:4px;">
+          <span id="buf-detail">Edge RingLog: --</span>
+          <span id="shed-detail">Overflow shed: --</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: PROTOCOL & IDEMPOTENCY -->
+  <div id="tab-proto" class="hidden">
+    <div class="panel">
+      <div class="panel-title">
+        <span>Live Protocol v1 &amp; Idempotency Tester (Real Postgres Transactions)</span>
+        <label>Target Cart: <input id="proto-cart" type="text" value="1" style="width:55px;background:var(--panel-2);border:1px solid var(--border);color:#fff;padding:4px 6px;border-radius:5px;"></label>
+      </div>
+      <p style="color:var(--muted);margin-top:0;">Run real batches through <code>POST /v1/ingest/batch</code> after ingesting at least 1 batch while online:</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <button class="btn btn-primary" onclick="runProtoTest('test_duplicate')">1. Replay Exact Batch (Expect accepted=0, duplicates=N)</button>
+        <button class="btn btn-amber" onclick="runProtoTest('test_conflict')">2. Same Key, Different Temp (99.9&deg;C &rarr; Conflict Audit)</button>
+        <button class="btn btn-danger" onclick="runProtoTest('test_bad_schema')">3. Send schema_version=99 (Expect HTTP 400)</button>
+      </div>
+      <pre class="json" id="proto-out">Click any button above to execute a live contract test...</pre>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>Live <code>ingest_conflicts</code> Audit Table (Original Row Never Overwritten)</span>
+        <button class="btn" onclick="loadConflicts()">Refresh</button>
+      </div>
+      <table>
+        <thead><tr><th>ID</th><th>Cart ID</th><th>Boot ID</th><th>Seq</th><th>Seen At (Server UTC)</th></tr></thead>
+        <tbody id="conflicts-body"><tr><td colspan="5" style="color:var(--muted);">No conflicts logged yet.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: PROOF, LOAD TEST & COST -->
+  <div id="tab-proof" class="hidden">
+    <div class="kpi-grid" id="proof-kpis"></div>
+    <div class="split">
+      <div class="panel">
+        <div class="panel-title"><span>Offline 5 h Outage &amp; Reconciliation Proof (40 Real Carts)</span></div>
+        <img class="artifact" src="/v1/live/plot/outage_buffer.png" alt="Outage buffer plot">
+        <pre class="json" id="reconcile-json" style="margin-top:8px;"></pre>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span>2,000-Cart Load Test (Steady + 3.6M Reconnect Storm + Replay)</span></div>
+        <img class="artifact" src="/v1/live/plot/load_test.png" alt="Load test plot">
+        <pre class="json" id="load-json" style="margin-top:8px;"></pre>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title"><span>INR Cost Model (AWS Mumbai <code>ap-south-1</code> + Hyderabad DR <code>ap-south-2</code>)</span></div>
+      <pre class="json" id="cost-json"></pre>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let state = null;
+let selectedCart = "1";
+let cartFilter = "all";
+let currentTelemetry = [];
+let currentTempRec = null;
+let sliderDragging = false;
+let pollTimer = null;
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.style.display = "none", 3200);
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  ["fleet", "proto", "proof"].forEach(t => {
+    document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+  });
+  if (name === "proto") loadConflicts();
+  if (name === "proof") loadArtifacts();
+}
+
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  const txt = await r.text();
+  let data;
+  try { data = JSON.parse(txt); } catch { data = txt; }
+  if (!r.ok) throw new Error(typeof data === "object" ? JSON.stringify(data) : data);
+  return data;
+}
+
+async function refreshState() {
+  try {
+    state = await api("/v1/live/state");
+    renderState();
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+async function control(body) {
+  try {
+    state = await api("/v1/live/control", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body),
+    });
+    renderState();
+    await loadSelectedCart();
+  } catch (e) {
+    toast("Action error: " + e.message);
+  }
+}
+
+function togglePlay() {
+  if (!state) return;
+  const spd = parseFloat(document.getElementById("speed-sel").value);
+  control({action: state.live.playing ? "pause" : "play", speed: spd});
+}
+
+function setSpeed(val) {
+  control({action: "speed", speed: parseFloat(val)});
+}
+
+function toggleLink() {
+  if (!state) return;
+  const next = !state.live.link_up;
+  control({action: "set_link", link_up: next});
+  toast(next ? "Network restored: draining buffered batches to Postgres..." : "Network CUT: gateways now buffering offline to RingLog.");
+}
+
+function previewSlider(val) {
+  sliderDragging = true;
+  document.getElementById("time-label").textContent = Number(val).toFixed(2) + " h / 12.0 h";
+}
+
+function seekForward(val) {
+  sliderDragging = false;
+  const target = parseFloat(val);
+  if (state && target < state.live.sim_hour) {
+    document.getElementById("time-slider").value = state.live.sim_hour;
+    document.getElementById("time-label").textContent = state.live.sim_hour.toFixed(2) + " h / 12.0 h";
+    toast("Forward-only slider: use 'Reset 0 h' to rewind.");
+    return;
+  }
+  control({action: "seek_hour", hour: target});
+}
+
+function stepHours(dh) {
+  control({action: "step_hours", delta_hours: dh});
+}
+
+function rebootGateways() {
+  control({action: "reboot"});
+  toast("All 40 gateways rebooted: boot_id incremented, seq reset to 0.");
+}
+
+function resetSim() {
+  control({action: "reset"});
+  currentTelemetry = [];
+  currentTempRec = null;
+  toast("Reset to 0.00 h and truncated Postgres tables.");
+}
+
+function setFilter(f) {
+  cartFilter = f;
+  renderCarts();
+}
+
+function selectCart(cid) {
+  selectedCart = String(cid);
+  document.getElementById("proto-cart").value = selectedCart;
+  renderCarts();
+  loadSelectedCart();
+}
+
+function renderState() {
+  if (!state) return;
+  const L = state.live;
+
+  // Top bar link status
+  const pill = document.getElementById("link-pill");
+  const ltxt = document.getElementById("link-text");
+  const btnLink = document.getElementById("btn-link");
+  if (L.link_up) {
+    pill.className = "link-pill on";
+    ltxt.textContent = "NETWORK ONLINE";
+    btnLink.className = "btn btn-danger";
+    btnLink.textContent = "Cut Network (Simulate Outage)";
+  } else {
+    pill.className = "link-pill off";
+    ltxt.textContent = "NETWORK CUT · OFFLINE BUFFERING";
+    btnLink.className = "btn btn-success";
+    btnLink.textContent = "Restore Network & Drain All Batches";
+  }
+
+  const btnPlay = document.getElementById("btn-play");
+  btnPlay.innerHTML = L.playing ? "&#9646;&#9646; Pause" : "&#9654; Play Live";
+
+  if (!sliderDragging) {
+    document.getElementById("time-slider").value = L.sim_hour;
+    document.getElementById("time-label").textContent = L.sim_hour.toFixed(2) + " h / 12.0 h";
+  }
+
+  // KPIs
+  document.getElementById("kpi-time").textContent = L.sim_hour.toFixed(2) + " h";
+  document.getElementById("kpi-step").textContent = `Tick ${L.step.toLocaleString()} / ${L.max_steps.toLocaleString()} (10 s cadence)`;
+
+  document.getElementById("kpi-db").textContent = state.db_rows.toLocaleString();
+  document.getElementById("kpi-db-hint").textContent = L.link_up
+    ? "Link UP: all ingested records committed in Postgres"
+    : "FROZEN (LINK DOWN): 0 batches reaching server";
+  document.getElementById("kpi-db-hint").style.color = L.link_up ? "#6ee7b7" : "#fca5a5";
+
+  document.getElementById("kpi-buf").textContent = L.total_buffered_records.toLocaleString() + " rec";
+  document.getElementById("kpi-buf-hint").textContent =
+    `${(L.total_buffered_bytes / 1024).toFixed(1)} KB buffered · Shed normal: ${L.total_shed_normal}`;
+
+  const excCount = state.carts.filter(c => c && c.last_cabin_temp !== null && (c.last_cabin_temp < 2 || c.last_cabin_temp > 8)).length;
+  document.getElementById("kpi-alerts").textContent = `${excCount} / ${state.conflicts_count}`;
+  document.getElementById("kpi-latency").textContent = `Last step/flush: ${L.last_action_ms} ms · Batches: ${L.total_sent_batches.toLocaleString()}`;
+
+  renderTimeline(L.timeline);
+  renderCarts();
+  renderSelectedBufferInfo();
+}
+
+function renderCarts() {
+  if (!state) return;
+  const grid = document.getElementById("cart-grid");
+  const statusById = {};
+  state.carts.forEach(c => { if (c) statusById[c.cart_id] = c; });
+
+  let html = "";
+  for (const cid of state.cart_ids) {
+    const c = statusById[cid];
+    const b = state.live.per_cart[cid];
+    const t = c ? c.last_cabin_temp : null;
+    const isExc = t !== null && (t < 2.0 || t > 8.0);
+    const isDoor = c && c.last_door === 1;
+    const isBuf = b && b.n_unacked > 0;
+
+    if (cartFilter === "exc" && !isExc) continue;
+    if (cartFilter === "door" && !isDoor) continue;
+    if (cartFilter === "buf" && !isBuf) continue;
+
+    const cls = [
+      "cart-card",
+      cid === selectedCart ? "selected" : "",
+      isExc ? "excursion" : "",
+      isBuf ? "buffered" : "",
+    ].join(" ");
+    const tempStr = t === null ? "--" : t.toFixed(2) + "°C";
+    const tempCls = t === null ? "temp-muted" : (isExc ? "temp-hot" : "temp-ok");
+    const socStr = c && c.last_soc_pct !== null ? c.last_soc_pct.toFixed(1) + "%" : "--";
+    const fillPct = b ? Math.min(100, (b.n_unacked / 1800) * 100) : 0;
+
+    html += `
+      <div class="${cls}" onclick="selectCart('${cid}')">
+        <div class="cart-head">
+          <span>Cart #${cid}</span>
+          <span>${isExc ? '<span class="badge b-red">EXC</span>' : (isBuf ? '<span class="badge b-amber">BUF</span>' : '')}</span>
+        </div>
+        <div class="temp-big ${tempCls}">${tempStr}</div>
+        <div class="cart-meta">
+          <span>SoC ${socStr}</span>
+          <span>${c ? (c.last_door ? 'DOOR' : (c.last_compressor ? 'COMP' : 'IDLE')) : 'IDLE'}</span>
+        </div>
+        <div class="cart-meta" style="margin-top:2px;">
+          <span>b${b.boot_id}:s${b.seq}</span>
+          <span>${b.n_unacked} q</span>
+        </div>
+        <div class="buf-bar-bg"><div class="buf-bar-fill" style="width:${fillPct.toFixed(1)}%"></div></div>
+      </div>`;
+  }
+  grid.innerHTML = html || '<div style="color:var(--muted);padding:12px;">No carts match current filter.</div>';
+}
+
+function renderSelectedBufferInfo() {
+  if (!state || !state.live.per_cart[selectedCart]) return;
+  const b = state.live.per_cart[selectedCart];
+  document.getElementById("insp-title").textContent = `Cart #${selectedCart} Inspector`;
+  document.getElementById("buf-detail").textContent =
+    `Edge RingLog: boot_id=${b.boot_id}, next_seq=${b.seq}, unacked=${b.n_unacked} rec (${(b.unacked_bytes/1024).toFixed(1)} / ${(b.capacity_bytes/1024).toFixed(0)} KB)`;
+  document.getElementById("shed-detail").textContent =
+    `Shed normal=${b.shed_normal}, shed_excursion=${b.shed_interesting}`;
+}
+
+async function loadSelectedCart() {
+  renderSelectedBufferInfo();
+  const from = parseFloat(document.getElementById("win-from").value || "0");
+  const to = parseFloat(document.getElementById("win-to").value || "50000");
+  const minExc = parseFloat(document.getElementById("win-minexc").value || "600");
+  try {
+    const tel = await api(`/v1/carts/${encodeURIComponent(selectedCart)}/telemetry?from_ts_s=${from}&to_ts_s=${to}&limit=5000`);
+    currentTelemetry = tel.records || [];
+    if (currentTelemetry.length > 0) {
+      currentTempRec = await api(`/v1/carts/${encodeURIComponent(selectedCart)}/temperature-record?from_ts_s=${from}&to_ts_s=${to}&min_excursion_s=${minExc}`);
+    } else {
+      currentTempRec = null;
+    }
+  } catch (e) {
+    currentTempRec = null;
+  }
+  renderInspectorCharts();
+}
+
+function renderTimeline(pts) {
+  const canvas = document.getElementById("timeline-canvas");
+  const w = canvas.width = canvas.clientWidth * devicePixelRatio;
+  const h = canvas.height = 105 * devicePixelRatio;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  const cw = canvas.clientWidth, ch = 105;
+  ctx.clearRect(0, 0, cw, ch);
+
+  if (!pts || pts.length < 2) {
+    ctx.fillStyle = "#64748b";
+    ctx.font = "12px Segoe UI";
+    ctx.fillText("Advance time or click Play Live to see live Edge Buffer vs Postgres Ingestion timeline...", 12, 54);
+    return;
+  }
+
+  const maxBuf = Math.max(1800, ...pts.map(p => p.buffered_records));
+  const maxDb = Math.max(1000, ...pts.map(p => p.db_rows));
+  const padL = 46, padR = 54, padT = 10, padB = 18;
+  const pw = cw - padL - padR, ph = ch - padT - padB;
+
+  // Grid
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 1;
+  [0, 0.5, 1].forEach(f => {
+    const y = padT + ph * (1 - f);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(cw - padR, y); ctx.stroke();
+  });
+
+  // DB rows area/line (blue)
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    const x = padL + (p.hour / 12.0) * pw;
+    const y = padT + ph * (1 - p.db_rows / maxDb);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Buffer backlog line (amber)
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    const x = padL + (p.hour / 12.0) * pw;
+    const y = padT + ph * (1 - p.buffered_records / maxBuf);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = "#f59e0b";
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "10px Segoe UI";
+  ctx.fillText("0h", padL, ch - 4);
+  ctx.fillText("6h", padL + pw / 2 - 6, ch - 4);
+  ctx.fillText("12h", cw - padR - 18, ch - 4);
+  ctx.fillStyle = "#f59e0b";
+  ctx.fillText(maxBuf.toLocaleString() + " buf", 2, padT + 8);
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillText(maxDb.toLocaleString() + " db", cw - padR + 4, padT + 8);
+}
+
+function renderInspectorCharts() {
+  const badge = document.getElementById("deliv-badge");
+  const stats = document.getElementById("deliv-stats");
+  if (!currentTempRec) {
+    badge.className = "badge b-blue";
+    badge.textContent = "No DB records yet";
+    stats.textContent = "Advance time while online (or restore network) to view Cart #" + selectedCart + " telemetry.";
+    document.getElementById("temp-range-lbl").textContent = "--";
+    document.getElementById("soc-range-lbl").textContent = "--";
+    document.getElementById("io-range-lbl").textContent = "--";
+  } else {
+    const r = currentTempRec;
+    badge.className = r.excursion ? "badge b-red" : "badge b-green";
+    badge.textContent = r.excursion ? `EXCURSION (${r.excursions.length})` : "WITHIN 2–8°C SLA";
+    const excTxt = r.excursions.length
+      ? ` · Peak ${r.excursions[0].peak.toFixed(2)}°C for ${r.excursions[0].duration_s}s`
+      : "";
+    stats.innerHTML =
+      `Samples: <strong>${r.coverage.samples.toLocaleString()}</strong> · ` +
+      `Min/Mean/Max: <strong>${r.min_c.toFixed(2)} / ${r.mean_c.toFixed(2)} / ${r.max_c.toFixed(2)} °C</strong> · ` +
+      `Clock/Data Gaps &gt;60s: <strong>${r.coverage.gaps_over_limit}</strong>${excTxt}`;
+  }
+
+  drawTempChart(currentTelemetry, currentTempRec);
+  drawSocChart(currentTelemetry);
+  drawIoChart(currentTelemetry);
+}
+
+function setupCanvas(id, heightPx) {
+  const c = document.getElementById(id);
+  c.width = c.clientWidth * devicePixelRatio;
+  c.height = heightPx * devicePixelRatio;
+  const ctx = c.getContext("2d");
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  return { c, ctx, cw: c.clientWidth, ch: heightPx };
+}
+
+function drawTempChart(recs, tempRec) {
+  const { c, ctx, cw, ch } = setupCanvas("temp-canvas", 175);
+  ctx.clearRect(0, 0, cw, ch);
+  if (!recs.length) return;
+
+  const padL = 42, padR = 12, padT = 10, padB = 20;
+  const pw = cw - padL - padR, ph = ch - padT - padB;
+  const ts = recs.map(r => r.ts_s);
+  const tMin = ts[0], tMax = Math.max(tMin + 10, ts[ts.length - 1]);
+  const vals = recs.map(r => r.cabin_temp).filter(v => v !== null);
+  const yLo = Math.min(0, Math.floor(Math.min(...vals) - 1));
+  const yHi = Math.max(10, Math.ceil(Math.max(...vals) + 2));
+
+  const xOf = t => padL + ((t - tMin) / (tMax - tMin)) * pw;
+  const yOf = v => padT + ph * (1 - (v - yLo) / (yHi - yLo));
+
+  // Safe 2-8 C band
+  const y8 = yOf(8), y2 = yOf(2);
+  ctx.fillStyle = "rgba(16, 185, 129, 0.12)";
+  ctx.fillRect(padL, y8, pw, y2 - y8);
+  ctx.strokeStyle = "rgba(16, 185, 129, 0.45)";
+  ctx.setLineDash([4, 4]);
+  [2, 8].forEach(lim => {
+    const y = yOf(lim);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(cw - padR, y); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  // Excursion spans
+  if (tempRec && tempRec.excursions) {
+    ctx.fillStyle = "rgba(239, 68, 68, 0.16)";
+    tempRec.excursions.forEach(ex => {
+      const x0 = xOf(ex.start_ts_s), x1 = xOf(ex.end_ts_s);
+      ctx.fillRect(x0, padT, Math.max(2, x1 - x0), ph);
+    });
+  }
+
+  // Line
+  ctx.beginPath();
+  let started = false;
+  recs.forEach(r => {
+    if (r.cabin_temp === null) return;
+    const x = xOf(r.ts_s), y = yOf(r.cabin_temp);
+    if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  // Excursion dots
+  ctx.fillStyle = "#ef4444";
+  recs.forEach(r => {
+    if (r.cabin_temp !== null && (r.cabin_temp > 8 || r.cabin_temp < 2)) {
+      ctx.fillRect(xOf(r.ts_s) - 1, yOf(r.cabin_temp) - 1, 2.5, 2.5);
+    }
+  });
+
+  // Labels
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "10px Segoe UI";
+  ctx.fillText(yHi + "°C", 4, padT + 9);
+  ctx.fillText("8°C", 14, y8 + 3);
+  ctx.fillText("2°C", 14, y2 + 3);
+  ctx.fillText(yLo + "°C", 4, ch - padB);
+  ctx.fillText((tMin / 3600).toFixed(1) + "h", padL, ch - 4);
+  ctx.fillText((tMax / 3600).toFixed(1) + "h", cw - padR - 26, ch - 4);
+  document.getElementById("temp-range-lbl").textContent =
+    `${Math.min(...vals).toFixed(2)}°C .. ${Math.max(...vals).toFixed(2)}°C`;
+
+  // Hover tooltip
+  c.onmousemove = (ev) => {
+    const rect = c.getBoundingClientRect();
+    const mx = ev.clientX - rect.left;
+    if (mx < padL || mx > cw - padR) { document.getElementById("chart-tooltip").style.display = "none"; return; }
+    const targetT = tMin + ((mx - padL) / pw) * (tMax - tMin);
+    let best = recs[0], bestD = Infinity;
+    for (const r of recs) {
+      const d = Math.abs(r.ts_s - targetT);
+      if (d < bestD) { bestD = d; best = r; }
+    }
+    const tip = document.getElementById("chart-tooltip");
+    tip.style.display = "block";
+    tip.style.left = Math.min(cw - 170, Math.max(10, mx + 12)) + "px";
+    tip.style.top = "12px";
+    tip.innerHTML =
+      `<strong>ts_s=${best.ts_s}</strong> (${(best.ts_s/3600).toFixed(2)} h)<br>` +
+      `Temp: <b>${best.cabin_temp?.toFixed(2)} °C</b> · SoC: <b>${best.soc_pct?.toFixed(1)}%</b><br>` +
+      `Door: ${best.door ? "OPEN" : "closed"} · Comp: ${best.compressor ? "ON" : "off"} · b${best.boot_id}:s${best.seq}`;
+  };
+  c.onmouseleave = () => { document.getElementById("chart-tooltip").style.display = "none"; };
+}
+
+function drawSocChart(recs) {
+  const { ctx, cw, ch } = setupCanvas("soc-canvas", 110);
+  ctx.clearRect(0, 0, cw, ch);
+  if (!recs.length) return;
+  const padL = 42, padR = 12, padT = 8, padB = 16;
+  const pw = cw - padL - padR, ph = ch - padT - padB;
+  const tMin = recs[0].ts_s, tMax = Math.max(tMin + 10, recs[recs.length - 1].ts_s);
+  const vals = recs.map(r => r.soc_pct).filter(v => v !== null);
+  const yLo = Math.max(0, Math.floor(Math.min(...vals) - 2));
+  const yHi = Math.min(100, Math.ceil(Math.max(...vals) + 1));
+
+  ctx.beginPath();
+  let started = false;
+  recs.forEach(r => {
+    if (r.soc_pct === null) return;
+    const x = padL + ((r.ts_s - tMin) / (tMax - tMin)) * pw;
+    const y = padT + ph * (1 - (r.soc_pct - yLo) / Math.max(1, yHi - yLo));
+    if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = "#a78bfa";
+  ctx.lineWidth = 1.7;
+  ctx.stroke();
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "10px Segoe UI";
+  ctx.fillText(yHi + "%", 6, padT + 9);
+  ctx.fillText(yLo + "%", 6, ch - padB);
+  document.getElementById("soc-range-lbl").textContent =
+    `${Math.min(...vals).toFixed(1)}% .. ${Math.max(...vals).toFixed(1)}%`;
+}
+
+function drawIoChart(recs) {
+  const { ctx, cw, ch } = setupCanvas("io-canvas", 80);
+  ctx.clearRect(0, 0, cw, ch);
+  if (!recs.length) return;
+  const padL = 42, padR = 12, padT = 10, padB = 10;
+  const pw = cw - padL - padR;
+  const tMin = recs[0].ts_s, tMax = Math.max(tMin + 10, recs[recs.length - 1].ts_s);
+  let doors = 0, comps = 0;
+
+  recs.forEach(r => {
+    const x = padL + ((r.ts_s - tMin) / (tMax - tMin)) * pw;
+    if (r.door === 1) {
+      doors++;
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(x, padT, 2.5, 22);
+    }
+    if (r.compressor === 1) {
+      comps++;
+      ctx.fillStyle = "rgba(56, 189, 248, 0.65)";
+      ctx.fillRect(x, padT + 32, 2, 20);
+    }
+  });
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "10px Segoe UI";
+  ctx.fillText("Door", 6, padT + 14);
+  ctx.fillText("Comp", 6, padT + 46);
+  document.getElementById("io-range-lbl").textContent =
+    `Door open samples: ${doors} · Comp ON: ${((comps / recs.length) * 100).toFixed(1)}%`;
+}
+
+async function runProtoTest(action) {
+  const cid = document.getElementById("proto-cart").value || "1";
+  try {
+    const res = await api("/v1/live/control", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({action, cart_id: cid}),
+    });
+    document.getElementById("proto-out").textContent = JSON.stringify(res, null, 2);
+    await loadConflicts();
+    await refreshState();
+  } catch (e) {
+    document.getElementById("proto-out").textContent = "Error: " + e.message;
+  }
+}
+
+async function loadConflicts() {
+  try {
+    const rows = await api("/v1/live/conflicts");
+    const tb = document.getElementById("conflicts-body");
+    if (!rows.length) {
+      tb.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No conflicts logged yet.</td></tr>';
+      return;
+    }
+    tb.innerHTML = rows.map(r =>
+      `<tr><td>${r.id}</td><td>${r.cart_id}</td><td>${r.boot_id}</td><td>${r.seq}</td><td>${r.seen_at}</td></tr>`
+    ).join("");
+  } catch (e) {}
+}
+
+async function loadArtifacts() {
+  try {
+    const a = await api("/v1/live/artifacts");
+    const rec = a.reconcile || {};
+    const lt = a.load_test || {};
+    const cm = a.cost_model || {};
+    document.getElementById("reconcile-json").textContent = JSON.stringify(rec, null, 2);
+    document.getElementById("load-json").textContent = JSON.stringify(lt, null, 2);
+    document.getElementById("cost-json").textContent = JSON.stringify(cm, null, 2);
+
+    const kpis = [];
+    if (rec.rows_in_db) kpis.push(["Dataset Reconciliation", `${rec.rows_in_db.toLocaleString()} / ${rec.rows_in_csv.toLocaleString()}`, `PASS = ${rec.PASS} (0 lost)`]);
+    if (lt.reconnect_storm) kpis.push(["2,000-Cart Storm (3.6M rec)", `${lt.reconnect_storm.elapsed_s} s`, `${lt.reconnect_storm.achieved_records_per_s.toLocaleString()} rec/s`]);
+    if (lt.replay) kpis.push(["2,000-Cart Replay", `${lt.replay.accepted} new rows`, `${lt.replay.duplicates.toLocaleString()} duplicates caught`]);
+    if (cm.scale_2000) kpis.push(["Cloud Cost (excl. SIM, 2k)", `₹${cm.scale_2000.cloud_inr_per_cart_incl_gst}/cart`, `Pre-GST ₹${cm.scale_2000.cloud_inr_per_cart_pre_gst} vs ₹60 target`]);
+
+    document.getElementById("proof-kpis").innerHTML = kpis.map(([l, v, h]) =>
+      `<div class="kpi"><div class="lbl">${l}</div><div class="val" style="color:var(--accent);">${v}</div><div class="hint">${h}</div></div>`
+    ).join("");
+  } catch (e) {}
+}
+
+window.addEventListener("resize", () => {
+  if (state) renderTimeline(state.live.timeline);
+  renderInspectorCharts();
+});
+
+async function boot() {
+  await refreshState();
+  await loadSelectedCart();
+  pollTimer = setInterval(async () => {
+    await refreshState();
+    if (state && (state.live.playing || currentTelemetry.length === 0)) {
+      await loadSelectedCart();
+    }
+  }, 1200);
+}
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+ "hardware": {
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.8",
+  "cpu": "AMD Ryzen 7 7445HS w/ Radeon 740M Graphics",
+  "logical_cpus": 12,
+  "ram_gb": 15.2
+ },
+ "steady_state": {
+  "scenario": "steady_state",
+  "carts": 2000,
+  "rounds_per_cart": 2,
+  "batch_size": 6,
+  "target_records_per_s": 200.0,
+  "requests": 4000,
+  "records_sent": 24000,
+  "accepted": 24000,
+  "errors": 0,
+  "elapsed_s": 119.99,
+  "achieved_req_per_s": 33.34,
+  "achieved_records_per_s": 200.0,
+  "latency": {
+   "count": 4000,
+   "mean_ms": 15.92,
+   "p50_ms": 11.49,
+   "p95_ms": 14.46,
+   "p99_ms": 170.5,
+   "max_ms": 502.99
+  }
+ },
+ "reconnect_storm": {
+  "scenario": "reconnect_storm_5h",
+  "carts": 2000,
+  "backlog_per_cart": 1800,
+  "batch_size": 300,
+  "concurrency": 64,
+  "requests": 12000,
+  "records_sent": 3600000,
+  "accepted": 3600000,
+  "errors": 0,
+  "elapsed_s": 122.48,
+  "achieved_req_per_s": 97.97,
+  "achieved_records_per_s": 29391.5,
+  "latency": {
+   "count": 12000,
+   "mean_ms": 645.81,
+   "p50_ms": 308.54,
+   "p95_ms": 2066.25,
+   "p99_ms": 3878.62,
+   "max_ms": 13692.75
+  }
+ },
+ "replay": {
+  "scenario": "idempotent_replay",
+  "carts": 2000,
+  "batch_size": 300,
+  "requests": 2000,
+  "records_resent": 600000,
+  "accepted": 0,
+  "duplicates": 600000,
+  "conflicts": 0,
+  "errors": 0,
+  "elapsed_s": 18.78,
+  "achieved_req_per_s": 106.48,
+  "achieved_records_per_s": 31943.7,
+  "latency": {
+   "count": 2000,
+   "mean_ms": 590.2,
+   "p50_ms": 371.52,
+   "p95_ms": 1792.99,
+   "p99_ms": 4204.81,
+   "max_ms": 6229.58
+  }
+ },
+ "db_verification": {
+  "expected_rows": 3624000,
+  "rows_after_storm": 3624000,
+  "rows_after_replay": 3624000,
+  "new_rows_on_replay": 0,
+  "ingest_conflicts": 0,
+  "PASS": true
+ }
+}

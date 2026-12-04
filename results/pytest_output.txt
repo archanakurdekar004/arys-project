@@ -1,0 +1,41 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- C:\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\shree\Downloads\7115_cart_ingest\7115_cart_ingest
+plugins: anyio-4.16.0
+collecting ... collected 32 items
+
+tests/test_buffer.py::test_append_peek_ack PASSED                        [  3%]
+tests/test_buffer.py::test_ack_survives_restart_and_boot_id_increments PASSED [  6%]
+tests/test_buffer.py::test_batches_never_mix_boot_ids PASSED             [  9%]
+tests/test_buffer.py::test_torn_write_is_truncated_and_buffer_keeps_working PASSED [ 12%]
+tests/test_buffer.py::test_crc_corruption_in_tail_is_dropped PASSED      [ 15%]
+tests/test_buffer.py::test_crash_leftovers_from_compaction_are_cleaned PASSED [ 18%]
+tests/test_buffer.py::test_compaction_preserves_unacked_records PASSED   [ 21%]
+tests/test_buffer.py::test_overflow_sheds_normal_records_first_and_keeps_excursions PASSED [ 25%]
+tests/test_buffer.py::test_kill9_leaves_a_valid_prefix PASSED            [ 28%]
+tests/test_e2e.py::test_two_hour_outage_with_lost_acks_loses_nothing_and_duplicates_nothing PASSED [ 31%]
+tests/test_e2e.py::test_crash_after_send_before_ack_resends_but_stores_once PASSED [ 34%]
+tests/test_e2e.py::test_reboot_during_outage_keeps_the_backlog PASSED    [ 37%]
+tests/test_e2e.py::test_permanent_reject_does_not_loop_forever PASSED    [ 40%]
+tests/test_excursion.py::test_no_excursion_in_range PASSED               [ 43%]
+tests/test_excursion.py::test_boundaries_2_and_8_are_in_range PASSED     [ 46%]
+tests/test_excursion.py::test_long_high_run_is_one_excursion PASSED      [ 50%]
+tests/test_excursion.py::test_short_blip_ignored PASSED                  [ 53%]
+tests/test_excursion.py::test_gap_splits_the_run PASSED                  [ 56%]
+tests/test_excursion.py::test_none_values_skipped PASSED                 [ 59%]
+tests/test_excursion.py::test_low_excursion PASSED                       [ 62%]
+tests/test_ingest.py::test_basic_then_exact_duplicate PASSED             [ 65%]
+tests/test_ingest.py::test_overlapping_and_out_of_order_batches PASSED   [ 68%]
+tests/test_ingest.py::test_same_key_different_payload_is_a_conflict_and_original_is_kept PASSED [ 71%]
+tests/test_ingest.py::test_unsupported_schema_version_rejected PASSED    [ 75%]
+tests/test_ingest.py::test_missing_required_field_rejected PASSED        [ 78%]
+tests/test_ingest.py::test_unknown_fields_are_ignored_for_forward_compat PASSED [ 81%]
+tests/test_ingest.py::test_empty_batch_and_duplicate_seq_in_batch_rejected PASSED [ 84%]
+tests/test_ingest.py::test_status_never_regresses_on_replay PASSED       [ 87%]
+tests/test_ingest.py::test_new_boot_is_a_new_keyspace_and_old_backlog_does_not_regress_status PASSED [ 90%]
+tests/test_ingest.py::test_null_sensor_values_are_stored PASSED          [ 93%]
+tests/test_ingest.py::test_temperature_record_flags_excursion PASSED     [ 96%]
+tests/test_ingest.py::test_temperature_record_ignores_short_blips PASSED [100%]
+
+============================= 32 passed in 10.94s =============================

@@ -1,0 +1,13 @@
+{
+ "carts": 40,
+ "rows_in_csv": 173517,
+ "rows_in_db": 173517,
+ "distinct_keys_in_db": 173517,
+ "lost": 0,
+ "transport_duplicates": 0,
+ "key_conflicts": 0,
+ "distinct_cart_ts_csv": 172800,
+ "distinct_cart_ts_db": 172800,
+ "carts_with_mismatch": {},
+ "PASS": true
+}

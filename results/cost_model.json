@@ -1,0 +1,58 @@
+{
+ "usd_inr_rate": 93.0,
+ "raw_mb_per_cart_month": 71.8,
+ "scale_100": {
+  "carts": 100,
+  "raw_gb_per_month": 7.18,
+  "items_usd": {
+   "compute_ec2_t4g_small": 8.18,
+   "rds_db_t4g_small_single_az": 25.55,
+   "alb_base_plus_1_lcu": 23.29,
+   "s3_parquet_1yr_plus_hyderabad_dr": 3.24,
+   "egress_and_monitoring": 6.09
+  },
+  "items_inr": {
+   "compute_ec2_t4g_small": 760.0,
+   "rds_db_t4g_small_single_az": 2376.0,
+   "alb_base_plus_1_lcu": 2166.0,
+   "s3_parquet_1yr_plus_hyderabad_dr": 302.0,
+   "egress_and_monitoring": 567.0
+  },
+  "cloud_usd_mo": 66.35,
+  "cloud_inr_mo_pre_gst": 6170.0,
+  "cloud_inr_per_cart_pre_gst": 61.7,
+  "cloud_inr_mo_incl_18pct_gst": 7281.0,
+  "cloud_inr_per_cart_incl_gst": 72.81,
+  "m2m_sim_inr_per_cart": 30.0,
+  "total_tco_inr_mo": 10281.0,
+  "total_tco_inr_per_cart": 102.81,
+  "target_inr_per_cart": 60.0
+ },
+ "scale_2000": {
+  "carts": 2000,
+  "raw_gb_per_month": 143.6,
+  "items_usd": {
+   "compute_ec2_2x_t4g_medium": 32.7,
+   "rds_db_t4g_medium_multi_az_plus_150gb": 113.58,
+   "alb_base_plus_2_lcu": 29.13,
+   "s3_parquet_1yr_plus_hyderabad_dr": 25.93,
+   "egress_and_monitoring": 25.93
+  },
+  "items_inr": {
+   "compute_ec2_2x_t4g_medium": 3041.0,
+   "rds_db_t4g_medium_multi_az_plus_150gb": 10563.0,
+   "alb_base_plus_2_lcu": 2709.0,
+   "s3_parquet_1yr_plus_hyderabad_dr": 2411.0,
+   "egress_and_monitoring": 2411.0
+  },
+  "cloud_usd_mo": 227.27,
+  "cloud_inr_mo_pre_gst": 21136.0,
+  "cloud_inr_per_cart_pre_gst": 10.57,
+  "cloud_inr_mo_incl_18pct_gst": 24941.0,
+  "cloud_inr_per_cart_incl_gst": 12.47,
+  "m2m_sim_inr_per_cart": 30.0,
+  "total_tco_inr_mo": 84941.0,
+  "total_tco_inr_per_cart": 42.47,
+  "target_inr_per_cart": 60.0
+ }
+}
